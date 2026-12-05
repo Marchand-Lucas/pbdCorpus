@@ -98,7 +98,8 @@ ORDER BY b.pnome;
 
 SELECT
     b.matricula,
-    b.pnome
+    b.pnome,
+    b.curso
 FROM bolsista b
 WHERE editor = TRUE AND anotador = TRUE
 ORDER BY b.pnome;
@@ -127,4 +128,21 @@ LEFT JOIN anota an ON et.id = an.id_etapa
 WHERE ed.id_etapa IS NULL AND an.id_etapa IS NULL
 ORDER BY et.id;
 
-
+-- seleciona todas as entrevistas com seus respectivos entrevistadores, 
+-- duplas de entrevistados e suas idades na data da entrevista
+SELECT
+    e.codigo AS codigo_entrevista,
+    e.fase,
+    e.dia AS data_entrevista,
+    CONCAT_WS(' ', ev.pnome, ev.mnome, ev.unome) AS entrevistador,
+    EXTRACT(YEAR FROM AGE(e.dia, ev.datanasc))::INT AS idade_entrevistador,
+    CONCAT_WS(' ', ent1.pnome, ent1.mnome, ent1.unome) AS entrevistado_1,
+    EXTRACT(YEAR FROM AGE(e.dia, ent1.datanasc))::INT AS idade_entrevistado_1,
+    CONCAT_WS(' ', ent2.pnome, ent2.mnome, ent2.unome) AS entrevistado_2,
+    EXTRACT(YEAR FROM AGE(e.dia, ent2.datanasc))::INT AS idade_entrevistado_2
+FROM entrevista e
+INNER JOIN entrevistador ev ON e.cpf_entrevistador = ev.cpf
+INNER JOIN entrevistado ent1 ON e.codigo = ent1.codigo_entrevista
+INNER JOIN entrevistado ent2 ON e.codigo = ent2.codigo_entrevista
+    AND ent1.cpf < ent2.cpf
+ORDER BY e.codigo;
