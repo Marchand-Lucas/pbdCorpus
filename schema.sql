@@ -1,10 +1,20 @@
-DROP TABLE IF EXISTS anota, edita, etapa, entrevistado, entrevista, bolsista CASCADE;
+DROP VIEW IF EXISTS vw_entrevistados;
+DROP TABLE IF EXISTS anota, edita, etapa, entrevistado, entrevista, entrevistador, bolsista CASCADE;
+
+CREATE TABLE entrevistador (
+    cpf VARCHAR(14) PRIMARY KEY,
+    pnome VARCHAR(100) NOT NULL,
+    mnome VARCHAR(100),
+    unome VARCHAR(100),
+    datanasc DATE NOT NULL
+);
 
 CREATE TABLE bolsista (
     matricula INT PRIMARY KEY,
 	pnome VARCHAR(100) NOT NULL,
 	mnome VARCHAR(100),
 	unome VARCHAR(100),
+	curso VARCHAR(100),
 	editor BOOLEAN NOT NULL DEFAULT FALSE,
 	anotador BOOLEAN NOT NULL DEFAULT FALSE,
     email VARCHAR(100) UNIQUE NOT NULL,
@@ -14,7 +24,8 @@ CREATE TABLE bolsista (
 CREATE TABLE entrevista (
 	codigo INT PRIMARY KEY,
 	fase VARCHAR(100) NOT NULL,
-	dia DATE NOT NULL
+	dia DATE NOT NULL,
+	cpf_entrevistador VARCHAR(14) NOT NULL REFERENCES entrevistador(cpf)
 );
 
 CREATE TABLE entrevistado (
@@ -36,6 +47,7 @@ CREATE TABLE etapa (
 	cpf_entrevistado2 VARCHAR(14),
 	codigo_entrevista INT NOT NULL REFERENCES entrevista(codigo),
 	CHECK (cpf_entrevistado1 <> cpf_entrevistado2),
+	UNIQUE (codigo_entrevista, tipo, cpf_entrevistado1),
 	FOREIGN KEY (cpf_entrevistado1, codigo_entrevista) REFERENCES entrevistado(CPF, codigo_entrevista),
 	FOREIGN KEY (cpf_entrevistado2, codigo_entrevista) REFERENCES entrevistado(CPF, codigo_entrevista)
 );
@@ -102,6 +114,32 @@ CREATE TRIGGER trg_validar_maioridade
 BEFORE INSERT OR UPDATE ON entrevistado
 FOR EACH ROW
 EXECUTE FUNCTION validar_maioridade_entrevistado();
+
+-- Função para impedir conflitos de etapas (mesmo tipo duplicado para um entrevistado na mesma entrevista)
+CREATE OR REPLACE FUNCTION validar_etapa_entrevistado()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM etapa
+        WHERE codigo_entrevista = NEW.codigo_entrevista
+          AND tipo = NEW.tipo
+          AND id <> NEW.id
+          AND (
+              cpf_entrevistado1 IN (NEW.cpf_entrevistado1, NEW.cpf_entrevistado2)
+              OR cpf_entrevistado2 IN (NEW.cpf_entrevistado1, NEW.cpf_entrevistado2)
+          )
+    ) THEN
+        RAISE EXCEPTION 'Um dos entrevistados já possui uma etapa do tipo "%" nesta entrevista.', NEW.tipo;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_validar_etapa_entrevistado
+BEFORE INSERT OR UPDATE ON etapa
+FOR EACH ROW EXECUTE FUNCTION validar_etapa_entrevistado();
 
 --view para exibir os entrevistados com idade e faixa etária calculadas
 

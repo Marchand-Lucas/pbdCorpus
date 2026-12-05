@@ -1,20 +1,24 @@
-TRUNCATE TABLE anota, edita, etapa, entrevistado, entrevista, bolsista RESTART IDENTITY CASCADE;
+TRUNCATE TABLE anota, edita, etapa, entrevistado, entrevista, entrevistador, bolsista RESTART IDENTITY CASCADE;
 
-INSERT INTO bolsista (matricula, pnome, mnome, unome, editor, anotador, email) VALUES
-(24200121, 'Luisa', 'Carvalho', 'Bohm', TRUE, TRUE, 'luisa.bohm@example.com'),
-(24200122, 'Laila', 'Kauane', NULL, TRUE, FALSE, 'laila.kauane@example.com'),
-(24200123, 'Dirceu', NULL, NULL, FALSE, TRUE, 'dirceu.bohm@example.com'),
-(24200124, 'Arthur', 'Castro', 'Kaster', TRUE, TRUE, 'arthur.kaster@example.com'),
-(24200125, 'Daniele', NULL, NULL, FALSE, TRUE, 'daniele@example.com'),
-(24200126, 'Ester', NULL, 'Aires', FALSE, TRUE, 'ester.aires@example.com'),
-(24200127, 'Larissa', NULL, NULL, FALSE, TRUE, 'larissa@example.com'),
-(24200128, 'Rai', 'Leon', 'Souza', FALSE, TRUE, 'rai.souza@example.com');
+INSERT INTO entrevistador (cpf, pnome, mnome, unome, datanasc) VALUES
+('000.111.222-33', 'Mariana', 'Costa', 'Lima', '1985-04-12'),
+('444.555.666-77', 'Roberto', NULL, 'Almeida', '1982-09-28');
 
-INSERT INTO entrevista (codigo, fase, dia) VALUES
-(1, 'EDITADO', '2026-01-15'),
-(2, 'EDIÇÃO', '2026-02-20'),
-(3, 'EDIÇÃO', '2026-03-10'),
-(4, 'EDITADO', '2026-04-01');
+INSERT INTO bolsista (matricula, pnome, mnome, unome, curso, editor, anotador, email) VALUES
+(24200121, 'Luisa', 'Carvalho', 'Bohm', 'Letras', TRUE, TRUE, 'luisa.bohm@example.com'),
+(24200122, 'Laila', 'Kauane', NULL, 'Ciência da Computação', TRUE, FALSE, 'laila.kauane@example.com'),
+(24200123, 'Dirceu', NULL, NULL, NULL, FALSE, TRUE, 'dirceu.bohm@example.com'),
+(24200124, 'Arthur', 'Castro', 'Kaster', 'História', TRUE, TRUE, 'arthur.kaster@example.com'),
+(24200125, 'Daniele', NULL, NULL, NULL, FALSE, TRUE, 'daniele@example.com'),
+(24200126, 'Ester', NULL, 'Aires', 'Linguística', FALSE, TRUE, 'ester.aires@example.com'),
+(24200127, 'Larissa', NULL, NULL, NULL, FALSE, TRUE, 'larissa@example.com'),
+(24200128, 'Rai', 'Leon', 'Souza', 'Pedagogia', FALSE, TRUE, 'rai.souza@example.com');
+
+INSERT INTO entrevista (codigo, fase, dia, cpf_entrevistador) VALUES
+(1, 'EDITADO', '2026-01-15', '000.111.222-33'),
+(2, 'EDIÇÃO', '2026-02-20', '000.111.222-33'),
+(3, 'EDIÇÃO', '2026-03-10', '444.555.666-77'),
+(4, 'EDITADO', '2026-04-01', '000.111.222-33');
 
 INSERT INTO entrevistado (CPF, pnome, mnome, unome, datanasc, codigo_entrevista) VALUES
 ('123.456.789-00', 'Arthur', 'Castro', 'Kaster', '1990-01-01', 1),
